@@ -1,0 +1,20 @@
+package pe.edu.vallegrande.mspedidos.domain.model;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.relational.core.mapping.Table;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class Producto {
+
+    @Id
+    private Long id;
+    private String name;
+    private double price;
+    private Integer stock;
+    private Boolean active;
+}
