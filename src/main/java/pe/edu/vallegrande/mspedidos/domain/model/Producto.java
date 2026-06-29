@@ -14,7 +14,7 @@ public class Producto {
     @Id
     private Long id;
     private String name;
-    private double price;
+    private Double price;
     private Integer stock;
     private Boolean active;
 }

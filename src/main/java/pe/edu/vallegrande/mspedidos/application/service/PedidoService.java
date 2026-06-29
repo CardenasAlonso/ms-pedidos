@@ -11,6 +11,8 @@ import pe.edu.vallegrande.mspedidos.domain.model.Pedido;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.time.LocalDateTime;
+
 @Service
 @RequiredArgsConstructor
 public class PedidoService implements IPedidoServicePort{
@@ -31,26 +33,31 @@ public class PedidoService implements IPedidoServicePort{
 
     @Override
     public Mono<Pedido> create(Pedido order) {
-        return repositoryPort.findById(order.getProductId())
+        Long productId = Long.parseLong(order.getProductId());
+        return productoClientPort.findById(productId)
                 .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found")))
                 .flatMap(product -> {
                     if (product.getStock() < order.getQuantity()) {
-                        return Mono.error(new ResponseStatusException(HttpStatus.BAD_REQUEST, "Stock insuficiente"))
+                        return Mono.error(new ResponseStatusException(HttpStatus.BAD_REQUEST, "Stock insuficiente"));
                     }
-
-                    return productoClientPort.decreaseStock(product.getId(), order.getQuantity())
+                    return productoClientPort.decreaseStock(productId, order.getQuantity())
                             .flatMap(updated -> {
-                                updated.getName();
-                                updated.getStock();
-                                updated.getPrice();
-                                updated.getActive();
-                                return repositoryPort.save(updated);
-                            })
+                                order.setTotal(product.getPrice() * order.getQuantity());
+                                order.setPrice(product.getPrice());
+                                order.setStatus("CONFIRMADO");
+                                order.setFecha(LocalDateTime.now());
+                                return repositoryPort.save(order);
+                            });
                 });
     }
 
     @Override
     public Mono<Pedido> cancel(Long id) {
-        return null;
+        return repositoryPort.findById(id)
+                .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "Pedido no encontrado")))
+                .flatMap(order -> {
+                    order.setStatus("CANCELADO");
+                    return repositoryPort.save(order);
+                });
     }
 }

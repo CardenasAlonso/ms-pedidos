@@ -1,6 +1,7 @@
 package pe.edu.vallegrande.mspedidos.infraestructure.adapter.in.rest;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import pe.edu.vallegrande.mspedidos.application.port.in.IPedidoServicePort;
 import pe.edu.vallegrande.mspedidos.domain.model.Pedido;
@@ -20,22 +21,18 @@ public class PedidoRest {
     }
 
     @GetMapping("/{id}")
-    public Flux<Pedido> findById() {
-        return servicePort.findById();
+    public Mono<Pedido> findById(@PathVariable Long id) {
+        return servicePort.findById(id);
     }
 
-    @PostMapping("")
-    public Flux<Pedido> save() {
-        return servicePort.save();
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public Mono<Pedido> create(@RequestBody Pedido order) {
+        return servicePort.create(order);
     }
 
-    @PutMapping
-    public Flux<Pedido> save() {
-        return servicePort.save();
-    }
-
-    @PatchMapping
-    public Flux<Pedido> save() {
-        return servicePort.save();
+    @PatchMapping("/{id}/cancel")
+    public Mono<Pedido> cancel(@PathVariable Long id) {
+        return servicePort.cancel(id);
     }
 }

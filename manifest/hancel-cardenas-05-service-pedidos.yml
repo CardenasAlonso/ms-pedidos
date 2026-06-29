@@ -1,0 +1,14 @@
+# kubectl apply -f hancel-cardenas-05-service-pedidos.yml
+apiVersion: v1
+kind: Service
+metadata:
+  name: hancel-cardenas-05-service-pedidos
+  namespace: hancel-cardenas-05-namespace-pedidos
+spec:
+  type: NodePort
+  ports:
+    - port: 8082
+      targetPort: 8082
+      nodePort: 30082
+  selector:
+    app: hancel-cardenas-05-pedidos

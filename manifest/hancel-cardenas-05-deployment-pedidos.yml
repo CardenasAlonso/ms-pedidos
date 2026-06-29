@@ -1,0 +1,25 @@
+# kubectl apply -f hancel-cardenas-05-deployment-pedidos.yml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hancel-cardenas-05-deployment-pedidos
+  namespace: hancel-cardenas-05-namespace-pedidos
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hancel-cardenas-05-pedidos
+  template:
+    metadata:
+      labels:
+        app: hancel-cardenas-05-pedidos
+    spec:
+      containers:
+        - name: hancel-cardenas-05-container-pedidos
+          image: cardenastrujilloalonso/hancel-cardenas-05-ms-pedidos:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8082
+          envFrom:
+            - secretRef:
+                name: hancel-cardenas-05-secret-pedidos
